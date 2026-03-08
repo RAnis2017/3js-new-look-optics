@@ -1,6 +1,17 @@
+import { type FrameProduct } from "../data/frameCatalog";
 import { FrameShelves } from "./FrameShelves";
 
-export function StoreEnvironment() {
+type StoreEnvironmentProps = {
+  frames: FrameProduct[];
+  selectedFrameId: string;
+  onSelectFrame: (frameId: string) => void;
+};
+
+export function StoreEnvironment({
+  frames,
+  selectedFrameId,
+  onSelectFrame,
+}: StoreEnvironmentProps) {
   return (
     <group>
       <ambientLight intensity={0.42} />
@@ -43,7 +54,11 @@ export function StoreEnvironment() {
         <meshStandardMaterial color="#111111" roughness={0.5} metalness={0.3} />
       </mesh>
 
-      <FrameShelves />
+      <FrameShelves
+        frames={frames}
+        selectedFrameId={selectedFrameId}
+        onSelectFrame={onSelectFrame}
+      />
     </group>
   );
 }
