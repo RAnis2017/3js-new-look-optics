@@ -2,6 +2,7 @@ import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
 import { Environment } from "@react-three/drei";
 import { StoreEnvironment } from "./scene/StoreEnvironment";
+import { StoreNavigator } from "./scene/StoreNavigator";
 import "./App.css";
 
 function SceneFallback() {
@@ -22,6 +23,7 @@ function App() {
             <fog attach="fog" args={["#060607", 9, 24]} />
             <StoreEnvironment />
             <Environment preset="warehouse" />
+            <StoreNavigator />
           </Suspense>
         </Canvas>
       </div>
