@@ -144,8 +144,8 @@ Initial API surface:
 ## Execution Log
 
 - [x] Plan documented.
-- [ ] Phase 0 completed.
-- [ ] Phase 1 completed.
+- [x] Phase 0 completed.
+- [x] Phase 1 completed.
 - [ ] Phase 2 completed.
 - [ ] Phase 3 completed.
 - [ ] Phase 4 completed.
