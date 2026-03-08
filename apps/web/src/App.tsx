@@ -19,6 +19,7 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState<FrameCategory | "all">("all");
   const [selectedFrameId, setSelectedFrameId] = useState(frameCatalog[0]?.id ?? "");
   const [list, setList] = useState<string[]>([]);
+  const [quality, setQuality] = useState<"auto" | "high" | "balanced">("auto");
 
   const visibleFrames = useMemo(() => {
     if (selectedCategory === "all") {
@@ -31,6 +32,12 @@ function App() {
   const selectedFrame = useMemo(() => {
     return frameCatalog.find((frame) => frame.id === selectedFrameId) ?? visibleFrames[0] ?? null;
   }, [selectedFrameId, visibleFrames]);
+
+  const isMobileViewport =
+    typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches;
+  const resolvedQuality = quality === "auto" ? (isMobileViewport ? "balanced" : "high") : quality;
+  const dpr: [number, number] = resolvedQuality === "high" ? [1, 2] : [0.75, 1.3];
+  const enableShadows = resolvedQuality === "high";
 
   const addToList = () => {
     if (!selectedFrame) {
@@ -48,7 +55,7 @@ function App() {
   return (
     <main className="app-shell">
       <div className="scene-wrap">
-        <Canvas shadows camera={{ position: [0, 1.7, 7.8], fov: 55 }}>
+        <Canvas shadows={enableShadows} dpr={dpr} camera={{ position: [0, 1.7, 7.8], fov: 55 }}>
           <Suspense fallback={<SceneFallback />}>
             <fog attach="fog" args={["#060607", 9, 24]} />
             <StoreEnvironment
@@ -88,6 +95,31 @@ function App() {
               {category.label}
             </button>
           ))}
+        </div>
+
+        <div className="quality-row" role="group" aria-label="Render quality">
+          <span>Quality</span>
+          <button
+            type="button"
+            className={quality === "auto" ? "chip active" : "chip"}
+            onClick={() => setQuality("auto")}
+          >
+            Auto
+          </button>
+          <button
+            type="button"
+            className={quality === "balanced" ? "chip active" : "chip"}
+            onClick={() => setQuality("balanced")}
+          >
+            Balanced
+          </button>
+          <button
+            type="button"
+            className={quality === "high" ? "chip active" : "chip"}
+            onClick={() => setQuality("high")}
+          >
+            High
+          </button>
         </div>
 
         {selectedFrame ? (
