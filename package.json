@@ -3,15 +3,27 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "npm run dev:web",
+    "prepare": "husky",
+    "dev": "concurrently \"npm run dev:web\" \"npm run dev:api\"",
     "dev:web": "npm --prefix apps/web run dev",
     "dev:api": "npm --prefix apps/api run dev",
     "build": "npm --prefix apps/web run build && npm --prefix apps/api run build",
     "typecheck": "npm --prefix apps/web run typecheck && npm --prefix apps/api run typecheck",
-    "lint": "npm --prefix apps/web run lint",
-    "test": "npm --prefix apps/api run test"
+    "lint": "npm --prefix apps/web run lint && npm --prefix apps/api run lint",
+    "test": "npm --prefix apps/api run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.2.5",
+    "prettier": "^3.6.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,json,css,md}": "prettier --write"
   }
 }
