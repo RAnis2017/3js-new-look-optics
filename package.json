@@ -1,0 +1,17 @@
+{
+  "name": "3js-new-look-optics",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "npm run dev:web",
+    "dev:web": "npm --prefix apps/web run dev",
+    "dev:api": "npm --prefix apps/api run dev",
+    "build": "npm --prefix apps/web run build && npm --prefix apps/api run build",
+    "typecheck": "npm --prefix apps/web run typecheck && npm --prefix apps/api run typecheck",
+    "lint": "npm --prefix apps/web run lint",
+    "test": "npm --prefix apps/api run test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
