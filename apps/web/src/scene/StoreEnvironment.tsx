@@ -2,12 +2,14 @@ import { type FrameProduct } from "../data/frameCatalog";
 import { FrameShelves } from "./FrameShelves";
 
 type StoreEnvironmentProps = {
+  categories: { id: string; label: string }[];
   frames: FrameProduct[];
   selectedFrameId: string;
   onSelectFrame: (frameId: string) => void;
 };
 
 export function StoreEnvironment({
+  categories,
   frames,
   selectedFrameId,
   onSelectFrame,
@@ -55,6 +57,7 @@ export function StoreEnvironment({
       </mesh>
 
       <FrameShelves
+        categories={categories}
         frames={frames}
         selectedFrameId={selectedFrameId}
         onSelectFrame={onSelectFrame}

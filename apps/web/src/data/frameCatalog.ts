@@ -1,4 +1,4 @@
-export type FrameCategory = "premium" | "everyday" | "sport" | "kids";
+export type FrameCategory = string;
 
 export type FrameProduct = {
   id: string;

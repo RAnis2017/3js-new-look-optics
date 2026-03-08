@@ -1,7 +1,13 @@
-import { Canvas } from "@react-three/fiber";
-import { Suspense, useMemo, useState } from "react";
 import { Environment } from "@react-three/drei";
-import { frameCatalog, frameCategories, type FrameCategory } from "./data/frameCatalog";
+import { Canvas } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { fetchCatalog } from "./api/catalogClient";
+import {
+  frameCatalog,
+  frameCategories,
+  type FrameCategory,
+  type FrameProduct,
+} from "./data/frameCatalog";
 import { StoreEnvironment } from "./scene/StoreEnvironment";
 import { StoreNavigator } from "./scene/StoreNavigator";
 import "./App.css";
@@ -16,22 +22,53 @@ function SceneFallback() {
 }
 
 function App() {
+  const [categories, setCategories] = useState(frameCategories);
+  const [frames, setFrames] = useState<FrameProduct[]>(frameCatalog);
   const [selectedCategory, setSelectedCategory] = useState<FrameCategory | "all">("all");
   const [selectedFrameId, setSelectedFrameId] = useState(frameCatalog[0]?.id ?? "");
   const [list, setList] = useState<string[]>([]);
   const [quality, setQuality] = useState<"auto" | "high" | "balanced">("auto");
+  const [catalogLoading, setCatalogLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadCatalog = async () => {
+      const payload = await fetchCatalog();
+
+      if (!active) {
+        return;
+      }
+
+      setCategories(payload.categories);
+      setFrames(payload.products);
+      setSelectedFrameId(payload.products[0]?.id ?? "");
+      setCatalogLoading(false);
+    };
+
+    void loadCatalog();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const activeCategory =
+    selectedCategory !== "all" && !categories.some((category) => category.id === selectedCategory)
+      ? "all"
+      : selectedCategory;
 
   const visibleFrames = useMemo(() => {
-    if (selectedCategory === "all") {
-      return frameCatalog;
+    if (activeCategory === "all") {
+      return frames;
     }
 
-    return frameCatalog.filter((frame) => frame.category === selectedCategory);
-  }, [selectedCategory]);
+    return frames.filter((frame) => frame.category === activeCategory);
+  }, [activeCategory, frames]);
 
   const selectedFrame = useMemo(() => {
-    return frameCatalog.find((frame) => frame.id === selectedFrameId) ?? visibleFrames[0] ?? null;
-  }, [selectedFrameId, visibleFrames]);
+    return frames.find((frame) => frame.id === selectedFrameId) ?? visibleFrames[0] ?? null;
+  }, [frames, selectedFrameId, visibleFrames]);
 
   const isMobileViewport =
     typeof window !== "undefined" && window.matchMedia("(max-width: 900px)").matches;
@@ -59,6 +96,7 @@ function App() {
           <Suspense fallback={<SceneFallback />}>
             <fog attach="fog" args={["#060607", 9, 24]} />
             <StoreEnvironment
+              categories={categories}
               frames={visibleFrames}
               selectedFrameId={selectedFrame?.id ?? ""}
               onSelectFrame={setSelectedFrameId}
@@ -80,16 +118,16 @@ function App() {
         <div className="category-row" role="tablist" aria-label="Frame categories">
           <button
             type="button"
-            className={selectedCategory === "all" ? "chip active" : "chip"}
+            className={activeCategory === "all" ? "chip active" : "chip"}
             onClick={() => setSelectedCategory("all")}
           >
             All
           </button>
-          {frameCategories.map((category) => (
+          {categories.map((category) => (
             <button
               key={category.id}
               type="button"
-              className={selectedCategory === category.id ? "chip active" : "chip"}
+              className={activeCategory === category.id ? "chip active" : "chip"}
               onClick={() => setSelectedCategory(category.id)}
             >
               {category.label}
@@ -126,7 +164,7 @@ function App() {
           <div className="selection-panel">
             <p className="selection-name">{selectedFrame.name}</p>
             <p className="selection-meta">
-              {selectedFrame.category.toUpperCase()} � ${selectedFrame.price}
+              {selectedFrame.category.toUpperCase()} - ${selectedFrame.price}
             </p>
             <button type="button" className="add-btn" onClick={addToList}>
               Add To List
@@ -139,7 +177,9 @@ function App() {
         )}
 
         <p className="mirror-prompt">
-          Mirror zone is live in next phase. Walk toward the dark front panel.
+          {catalogLoading
+            ? "Loading live catalog..."
+            : "Mirror zone is live in next phase. Walk toward the dark front panel."}
         </p>
       </section>
 

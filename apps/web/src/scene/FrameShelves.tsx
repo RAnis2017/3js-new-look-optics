@@ -1,6 +1,6 @@
 import { Text, useTexture } from "@react-three/drei";
 import { useMemo, useState } from "react";
-import { type FrameProduct, frameCategories } from "../data/frameCatalog";
+import { type FrameProduct } from "../data/frameCatalog";
 
 type FrameCardProps = {
   frame: FrameProduct;
@@ -40,18 +40,24 @@ function FrameCard({ frame, selected, position, onSelectFrame }: FrameCardProps)
 }
 
 type FrameShelvesProps = {
+  categories: { id: string; label: string }[];
   frames: FrameProduct[];
   selectedFrameId: string;
   onSelectFrame: (frameId: string) => void;
 };
 
-export function FrameShelves({ frames, selectedFrameId, onSelectFrame }: FrameShelvesProps) {
+export function FrameShelves({
+  categories,
+  frames,
+  selectedFrameId,
+  onSelectFrame,
+}: FrameShelvesProps) {
   const grouped = useMemo(() => {
-    return frameCategories.map((category, categoryIndex) => {
+    return categories.map((category, categoryIndex) => {
       const items = frames.filter((item) => item.category === category.id);
       return { category, items, categoryIndex };
     });
-  }, [frames]);
+  }, [categories, frames]);
 
   return (
     <group>
